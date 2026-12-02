@@ -1,5 +1,5 @@
 // Trang studio — phần dùng chung + hộp thoại tạo/sửa album + ngăn xem kết quả khách chọn.
-const KHO_IN = ['60x120', '60x90', '50x70', '40x60', 'Bìa', 'Bàn', 'Album'];
+const KHO_IN = ['60x120', '60x90', '50x70', '40x60', 'Bìa', 'Bàn', 'Album', 'VIDEO', 'ẢNH KHUNG'];
 const $ = s => document.querySelector(s);
 
 async function api(url, opt = {}) {
@@ -30,7 +30,7 @@ function moForm(album = null) {
   $('#formTitle').textContent = album ? 'Sửa album' : 'Tạo album';
   nutLuu.textContent = album ? 'Lưu thay đổi' : 'Tạo album';
   if (album) {
-    for (const k of ['linkDrive', 'linkDriveDaChinh', 'coDauChuRe', 'ngayCuoi', 'sdtZalo', 'ngayHenTra', 'hanLuu', 'loiNhan', 'nhacNen']) form.elements[k].value = album[k] || '';
+    for (const k of ['linkDrive', 'linkDriveDaChinh', 'coDauChuRe', 'ngayCuoi', 'sdtZaloCoDau', 'sdtZaloChuRe', 'ngayHenTra', 'ngayNhanFileSua', 'ngayTraFileSua', 'ngayNhanAnh', 'hanLuu', 'loiNhan', 'nhacNen']) form.elements[k].value = album[k] || '';
     KHO_IN.forEach(k => { form.elements['q_' + k].value = album.hanMuc[k] || ''; });
   }
   dlgForm.showModal();
@@ -47,7 +47,7 @@ form.addEventListener('submit', async e => {
     ferr.hidden = false; form.elements[thieu].focus(); return;
   }
   const fd = new FormData(form);
-  const body = Object.fromEntries(['linkDrive', 'linkDriveDaChinh', 'coDauChuRe', 'ngayCuoi', 'sdtZalo', 'ngayHenTra', 'hanLuu', 'loiNhan', 'nhacNen'].map(k => [k, fd.get(k)]));
+  const body = Object.fromEntries(['linkDrive', 'linkDriveDaChinh', 'coDauChuRe', 'ngayCuoi', 'sdtZaloCoDau', 'sdtZaloChuRe', 'ngayHenTra', 'ngayNhanFileSua', 'ngayTraFileSua', 'ngayNhanAnh', 'hanLuu', 'loiNhan', 'nhacNen'].map(k => [k, fd.get(k)]));
   body.hanMuc = Object.fromEntries(KHO_IN.map(k => [k, fd.get('q_' + k)]));
   nutLuu.disabled = true;
   nutLuu.textContent = dangSua && body.linkDrive === dangSua.linkDrive && body.linkDriveDaChinh === (dangSua.linkDriveDaChinh || '') ? 'Đang lưu…' : 'Đang đọc thư mục Drive…';
@@ -65,12 +65,30 @@ form.addEventListener('submit', async e => {
 });
 
 // ---------- Ngăn kết quả ----------
+function danhSachSanPham(theoKho) {
+  const anhTo = ['60x120', '60x90', '50x70', '40x60'].flatMap(k =>
+    (theoKho[k] || []).map(ten => `${ten} — ${k}`));
+  return [
+    ['ẢNH TO', anhTo],
+    ['ẢNH BÀN', theoKho['Bàn'] || []],
+    ['ẢNH KHUNG', theoKho['ẢNH KHUNG'] || []],
+    ['ẢNH VIDEO', theoKho['VIDEO'] || []],
+  ];
+}
 async function moKetQua(id) {
   const box = $('#res');
   box.innerHTML = '<p style="color:var(--muted);padding:20px 0">Đang tải…</p>';
   $('#dlgRes').showModal();
   try {
     const a = await api(`/api/admin/albums/${id}`);
+    const sanPham = danhSachSanPham(a.theoKho);
+    const listText = `ROMANTIC STUDIO\n${a.coDauChuRe}\n\n` + sanPham.map(([ten, ds]) =>
+      `${ten} (${ds.length})\n${ds.length ? ds.join('\n') : 'Chưa chọn ảnh cho mục này.'}`).join('\n\n');
+    const tongHop = `<p class="res-nhom">Danh sách sản phẩm khách chọn</p>
+      <p>Tự tổng hợp theo mục khách gắn cho từng ảnh. Ảnh video là ảnh dùng dựng video.</p>
+      <button class="btn sec" data-chep="${escHtml(listText)}">Chép toàn bộ list</button>
+      <button class="btn sec" data-tai-list="${escHtml(listText)}">Tải list TXT</button>`
+      + sanPham.map(([ten, ds]) => `<h4>${ten} · ${ds.length} ảnh</h4><pre>${escHtml(ds.length ? ds.join('\n') : 'Chưa chọn ảnh cho mục này.')}</pre>`).join('');
     $('#resTitle').textContent = a.coDauChuRe;
     const khoi = (tieuDe, ds) => ds.length ? `<h4>${escHtml(tieuDe)} · ${ds.length} ảnh
         <button class="btn ghost" data-chep="${escHtml(ds.join('\n'))}">${ic('copy', 18)} Chép tên file</button></h4><pre>${escHtml(ds.join('\n'))}</pre>` : '';
@@ -80,12 +98,20 @@ async function moKetQua(id) {
     const theoNguoi = (tn.caHai || []).length + lech ? `<p class="res-nhom">Theo người chọn${lech ? ` · <b class="lech">${lech} ảnh chỉ một người chọn</b>` : ''}</p>`
       + khoi('Cô dâu và chú rể cùng chọn', tn.caHai || []) + khoi('Chỉ cô dâu chọn', tn.chiCoDau || []) + khoi('Chỉ chú rể chọn', tn.chiChuRe || [])
       + khoi('Chưa rõ ai chọn (chọn trước khi có chọn riêng)', tn.chuaRo || []) : '';
-    box.innerHTML = (khoi('Tất cả ảnh khách chọn', a.daChon) + theoNguoi + '<p class="res-nhom">Theo khổ in</p>' + KHO_IN.map(k => khoi('Khổ ' + k + (a.hanMuc[k] ? ` (gói ${a.hanMuc[k]})` : ''), a.theoKho[k])).join(''))
+    box.innerHTML = (tongHop + khoi('Tất cả ảnh khách chọn', a.daChon) + theoNguoi + '<p class="res-nhom">Chi tiết theo khổ in</p>' + KHO_IN.map(k => khoi('Khổ ' + k + (a.hanMuc[k] ? ` (gói ${a.hanMuc[k]})` : ''), a.theoKho[k])).join(''))
       || '<div class="empty" style="margin-top:20px"><h3>Chưa có lựa chọn</h3><p>Khách chưa chọn ảnh nào.</p></div>';
   } catch (err) { box.innerHTML = `<p class="ferr">${escHtml(err.message)}</p>`; }
 }
 
 $('#res').addEventListener('click', async e => {
+  const tai = e.target.closest('[data-tai-list]');
+  if (tai) {
+    const url = URL.createObjectURL(new Blob(['\uFEFF', tai.dataset.taiList], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a'); link.href = url; link.download = 'ROMANTIC-STUDIO-danh-sach-anh.txt';
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return;
+  }
   const b = e.target.closest('[data-chep]'); if (!b) return;
   if (await chepChu(b.dataset.chep)) toast('Đã chép danh sách tên file.');
 });

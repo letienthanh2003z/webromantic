@@ -34,22 +34,23 @@ function toast(msg) {
 }
 function demKho() {
   const d = Object.fromEntries(A.khoIn.map(k => [k, 0]));
-  Object.values(chon).forEach(ks => ks.forEach(k => d[k]++));
+  Object.values(chon).forEach(ks => ks.forEach(k => { if (k in d) d[k]++; }));
   return d;
 }
 
 // ---------- Thiệp chào + nhạc nền ----------
 function veThiep() {
-  const [t1, t2] = A.coDauChuRe.split('&').map(s => s.trim());
+  const [t1, t2] = A.coDauChuRe.split(/\s*(?:&|–|\s-\s)\s*/).map(s => s.trim());
   $('#ten1').textContent = t1 || A.coDauChuRe; $('#ten2').textContent = t2 || '';
   $('#amp').hidden = !t2;
   $('#ngay').textContent = A.ngayCuoi ? A.ngayCuoi.split('-').reverse().join(' · ') : '';
   $('#loiNhan').textContent = A.loiNhan || 'Cảm ơn anh chị đã tin tưởng studio lưu giữ ngày hạnh phúc. Mời anh chị thong thả xem và chọn những khoảnh khắc mình yêu thích nhất.';
-  if (A.anh[0]) $('#heroBg').style.backgroundImage = `url("${anhLon(A.anh[0].id)}")`;
-  document.title = `${A.coDauChuRe} · Wedding Album`;
+  if (A.anhBia || A.anh[0]) $('#heroBg').style.backgroundImage = `url("${anhLon(A.anhBia || A.anh[0].id)}")`;
+  document.title = `${A.coDauChuRe} · ROMANTIC STUDIO`;
 }
 
 const audio = $('#audio'), nutNhac = $('#nhac');
+let tangAmLuong;
 const nhoTatNhac = () => { try { return localStorage.getItem('tat-nhac') === '1'; } catch { return false; } };
 function ghiNhoNhac(tat) { try { localStorage.setItem('tat-nhac', tat ? '1' : '0'); } catch { /* chế độ riêng tư */ } }
 function capNhatNutNhac() {
@@ -58,9 +59,10 @@ function capNhatNutNhac() {
   $('#nhacIc').innerHTML = ic(dangPhat ? 'music' : 'mute', 20);
 }
 async function batNhac() {
+  clearInterval(tangAmLuong);
   if (!audio.src) audio.src = A.nhacNen;
   audio.volume = 0; try { await audio.play(); } catch { return capNhatNutNhac(); }
-  const iv = setInterval(() => { audio.volume = Math.min(.55, audio.volume + .05); if (audio.volume >= .55) clearInterval(iv); }, 120);
+  tangAmLuong = setInterval(() => { audio.volume = Math.min(.30, audio.volume + .05); if (audio.volume >= .30 || audio.paused) clearInterval(tangAmLuong); }, 120);
   capNhatNutNhac();
 }
 nutNhac.onclick = () => { if (audio.paused) { ghiNhoNhac(false); batNhac(); } else { audio.pause(); ghiNhoNhac(true); capNhatNutNhac(); } };
@@ -172,6 +174,7 @@ function veLb() {
     const ke = dsHien[(dangXem + 1) % dsHien.length]; if (ke) new Image().src = anhLon(ke.id); // tải trước ảnh kế tiếp
   }
   $('#lbTen').textContent = f.name;
+  $('#lbTai').href = `/api/a/${encodeURIComponent(token)}/tai/${encodeURIComponent(f.id)}`;
   const nut = $('#lbChon');
   nut.className = 'sel' + (cuaToi ? ' on' : ''); nut.disabled = !A.duocChon; nut.setAttribute('aria-pressed', !!cuaToi);
   nut.innerHTML = !A.duocChon ? `${ks ? 'Ảnh anh chị đã chọn' : 'Đã khoá lựa chọn'}` : cuaToi ? `<span>${ic('check', 18)} Đã chọn ảnh này</span><small>Bấm lần nữa để bỏ chọn</small>` : 'Chọn ảnh này';
@@ -271,11 +274,41 @@ addEventListener('resize', doThiep);
 (async () => {
   try {
     A = await api(`/api/a/${token}`); chon = A.chon || {}; chonBoi = A.chonBoi || {};
-    if ((A.anhDaChinh || []).length && A.buoc >= 3) tab = 'sua'; // đã tới bước duyệt → mở sẵn tab ảnh đã chỉnh
+    const moAnhDaChinh = new URLSearchParams(location.search).get('anh') === 'da-chinh';
+    if ((A.anhDaChinh || []).length && (A.buoc >= 3 || moAnhDaChinh)) tab = 'sua';
     if (A.hetHan) {
-      document.body.insertAdjacentHTML('beforeend', `<div id="hetHan"><div><p class="wa">WEDDING ALBUM</p><h2>Album đã hết hạn lưu</h2><p>Album của ${escHtml(A.coDauChuRe)} đã hết hạn xem trên mạng. Anh chị liên hệ studio nếu cần lấy lại ảnh.</p></div></div>`);
+      document.body.insertAdjacentHTML('beforeend', `<div id="hetHan"><div><p class="wa">ROMANTIC STUDIO</p><h2>Album đã hết hạn lưu</h2><p>Album của ${escHtml(A.coDauChuRe)} đã hết hạn xem trên mạng. Anh chị liên hệ studio nếu cần lấy lại ảnh.</p></div></div>`);
       return;
     }
     veThiep(); veBuoc(); veLuoi(); tuPhatNhac();
+    if (moAnhDaChinh) {
+      $('#btnXem').textContent = 'XEM ẢNH ĐÃ CHỈNH';
+      if (!(A.anhDaChinh || []).length) {
+        $('#btnXem').textContent = 'XEM BỘ ẢNH';
+        toast('Studio chưa cập nhật ảnh đã chỉnh. Anh chị vui lòng quay lại sau.');
+      } else {
+        requestAnimationFrame(() => { $('#main').scrollIntoView({ behavior: 'instant' }); doThiep(); });
+      }
+    }
+    // Count only visible album visits, not Zalo link previews or background tabs.
+    const ghiXem = () => {
+      if (document.visibilityState !== 'visible') return;
+      document.removeEventListener('visibilitychange', ghiXem);
+      let visitor;
+      try {
+        visitor = localStorage.getItem('romantic-visitor');
+        if (!visitor) { visitor = crypto.randomUUID(); localStorage.setItem('romantic-visitor', visitor); }
+      } catch { visitor = crypto.randomUUID(); }
+      api(`/api/a/${token}/luot-xem`, { method: 'POST', body: JSON.stringify({ visitor }) }).catch(() => {});
+      const baoDangXem = () => {
+        if (document.visibilityState !== 'visible') return;
+        api(`/api/a/${token}/dang-xem`, { method: 'POST', body: JSON.stringify({ visitor }) }).catch(() => {});
+      };
+      baoDangXem();
+      setInterval(baoDangXem, 20000);
+      document.addEventListener('visibilitychange', baoDangXem);
+    };
+    if (document.visibilityState === 'visible') ghiXem();
+    else document.addEventListener('visibilitychange', ghiXem);
   } catch (e) { document.body.innerHTML = `<p class="empty" style="padding:80px 20px">${escHtml(e.message)}</p>`; }
 })();

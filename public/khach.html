@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#4A1512">
-<title>Wedding Album</title>
+<meta name="theme-color" content="#263D1D">
+<title>ROMANTIC STUDIO</title>
+<meta name="description" content="ROMANTIC STUDIO — Xem, chọn và tải ảnh cưới của bạn.">
+<meta property="og:title" content="ROMANTIC STUDIO">
+<meta property="og:site_name" content="ROMANTIC STUDIO">
+<meta property="og:description" content="Xem, chọn và tải ảnh cưới cùng ROMANTIC STUDIO.">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,7 +22,7 @@
   <div class="hero-fr"></div>
   <span class="logo" aria-hidden="true">S</span>
   <div class="hero-c">
-    <p class="wa">WEDDING ALBUM</p>
+    <p class="wa">ROMANTIC STUDIO</p>
     <h1><span id="ten1"></span><span class="amp" id="amp">&amp;</span><span id="ten2"></span></h1>
     <div class="mo" aria-hidden="true"><b></b><i></i><b></b></div>
     <p class="dt" id="ngay"></p>
@@ -40,8 +45,20 @@
     </div>
   </div>
   <div class="wrap">
+    <aside class="luu-y" aria-labelledby="luuYTitle">
+      <h2 id="luuYTitle">Lưu ý</h2>
+      <p>📸 <strong>Ảnh của Quý khách được lưu trong 15 ngày.</strong> Vui lòng tải ảnh về máy để lưu giữ. Sau 15 ngày, hệ thống sẽ tự động xóa ảnh và không thể khôi phục.</p>
+      <p>❤️ <strong>Xin chân thành cảm ơn Quý khách đã tin tưởng và sử dụng dịch vụ!</strong></p>
+    </aside>
     <ol class="steps" id="steps" aria-label="Tiến độ album"></ol>
     <p class="help" id="help"></p>
+    <section id="taiNhieu" style="padding:18px;border:1px solid #dce2c4;border-radius:14px;margin:16px 0">
+      <h2>Tải nhiều ảnh gốc</h2>
+      <p>Chọn nhóm ảnh rồi tải từng lô ZIP (tối đa 20 ảnh/lô). Giữ trang mở trong khi tải. Giải nén ZIP để lưu ảnh vào máy.</p>
+      <select id="taiNhom" aria-label="Nhóm ảnh cần tải"><option value="chon">Ảnh đã chọn</option><option value="sua">Ảnh đã chỉnh</option><option value="all">Tất cả ảnh gốc</option></select>
+      <div id="taiCacLo" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"></div>
+      <p id="taiHuongDan" role="status"></p>
+    </section>
     <div id="groups"></div>
   </div>
 </main>
@@ -58,6 +75,8 @@
     <button class="nav" id="lbSau" aria-label="Ảnh sau"></button></div>
   <div class="lb-bot">
     <button id="lbChon" class="sel"></button>
+    <a id="lbTai" class="sel" style="display:block;text-align:center;text-decoration:none;margin-top:10px" target="_blank" rel="noopener">Tải file gốc</a>
+    <p style="font-size:12px;text-align:center">Tải ảnh gốc từ Google Drive, giữ nguyên chất lượng. Nếu Google hỏi xác nhận, chọn Tải xuống.</p>
     <p class="lb-ai" id="lbAi"></p>
     <div class="ss" id="ss" hidden>
       <button id="ssNut" class="ss-nut" aria-pressed="false"></button>
@@ -112,5 +131,6 @@
 <script src="/khach-gop-y.js"></script>
 <script src="/khach-nguoi-chon.js"></script>
 <script src="/khach-so-sanh.js"></script>
+<script src="/khach-tai-nhieu.js"></script>
 </body>
 </html>

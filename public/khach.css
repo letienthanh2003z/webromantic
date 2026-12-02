@@ -1,7 +1,7 @@
 /* Trang khách — tông đỏ rượu vang, kem, be; Cormorant Garamond + Be Vietnam Pro.
    Thiết kế cho điện thoại trước, rộng dần ra máy tính bảng (768) và máy tính (1024+). */
-:root{--ink:#4A1512;--ink2:#5A1C17;--ink3:#6B231E;--paper:#FBF8EF;--gold:#FCF0E0;--goldl:#EADBC3;--md:#E2D2C9;--line:#7A3A33;
-  --ok:#FCF0E0;--red:#FFB4A4;--wine:#6B231E;--ease:cubic-bezier(.2,.7,.2,1)}
+:root{--ink:#263D1D;--ink2:#354D20;--ink3:#526B25;--paper:#FCFBEF;--gold:#F4E5A5;--goldl:#E1CE78;--md:#D8DEB9;--line:#71864A;
+  --ok:#F4E5A5;--red:#FFB4A4;--wine:#526B25;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:var(--ink);color:var(--paper);font-size:16px;line-height:1.5}
@@ -14,7 +14,7 @@ h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500}
 #hero{position:relative;min-height:100dvh;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .hero-bg{position:absolute;inset:0;background:var(--ink3) 50% 25%/cover no-repeat;transform:scale(1.08);animation:kb 14s ease-out forwards}
 @keyframes kb{to{transform:scale(1)}}
-.hero-ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(74,21,18,.05) 20%,rgba(74,21,18,.55) 52%,rgba(74,21,18,.96) 84%)}
+.hero-ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(38,61,29,.05) 20%,rgba(38,61,29,.55) 52%,rgba(38,61,29,.96) 84%)}
 .hero-fr{position:absolute;inset:14px;border:1px solid rgba(252,240,224,.45);border-radius:6px;pointer-events:none}
 .logo{position:absolute;left:28px;top:28px;width:52px;height:52px;border-radius:50%;background:var(--paper);color:var(--wine);display:grid;place-items:center;font:italic 600 30px 'Cormorant Garamond',serif}
 .hero-c{position:relative;width:100%;max-width:560px;padding:0 28px calc(48px + env(safe-area-inset-bottom));text-align:center;display:flex;flex-direction:column;align-items:center;animation:up 1s var(--ease) .2s both}
@@ -33,7 +33,7 @@ h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500}
 .bo:hover{background:rgba(252,240,224,.1)}
 
 /* Nút nhạc nền */
-.nhac{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top));z-index:15;width:48px;height:48px;border-radius:50%;background:rgba(74,21,18,.7);backdrop-filter:blur(8px);border:1px solid rgba(252,240,224,.4);display:grid;place-items:center}
+.nhac{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top));z-index:15;width:48px;height:48px;border-radius:50%;background:rgba(38,61,29,.7);backdrop-filter:blur(8px);border:1px solid rgba(252,240,224,.4);display:grid;place-items:center}
 .nhac .eq{display:none;gap:3px;align-items:flex-end;height:18px}
 .nhac .eq i{width:3px;background:var(--gold);border-radius:2px;animation:eq 1s ease-in-out infinite}
 .nhac .eq i:nth-child(2){animation-delay:.25s}.nhac .eq i:nth-child(3){animation-delay:.5s}
@@ -42,7 +42,7 @@ h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500}
 .nhac[aria-pressed="true"] #nhacIc{display:none}
 
 /* ---------- Thanh đếm + tab ---------- */
-#bar{position:sticky;top:0;z-index:5;background:rgba(74,21,18,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+#bar{position:sticky;top:0;z-index:5;background:rgba(38,61,29,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .bar-in,.wrap{max-width:1360px;margin:0 auto;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
 .bar-in{padding-top:12px;padding-bottom:10px;padding-right:72px}
 .bar-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -72,7 +72,7 @@ h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500}
 .it .nm{position:absolute;left:8px;top:8px;font-size:12px;background:rgba(0,0,0,.5);padding:3px 8px;border-radius:10px}
 .it .tg{position:absolute;left:6px;right:96px;bottom:10px;display:flex;flex-wrap:wrap;gap:4px}
 .it .tg span{font-size:11px;font-weight:700;background:var(--gold);color:var(--ink);padding:2px 6px;border-radius:8px}
-.it .ch{position:absolute;right:6px;bottom:6px;min-height:44px;min-width:44px;padding:8px 14px;border-radius:22px;background:rgba(74,21,18,.78);border:1px solid rgba(255,255,255,.55);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:4px;justify-content:center}
+.it .ch{position:absolute;right:6px;bottom:6px;min-height:44px;min-width:44px;padding:8px 14px;border-radius:22px;background:rgba(38,61,29,.78);border:1px solid rgba(255,255,255,.55);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:4px;justify-content:center}
 .it.sel .ch{background:var(--ok);border-color:var(--ok);color:var(--wine)}
 .khoa .it .ch{display:none}
 .empty{text-align:center;color:var(--md);padding:48px 0}
@@ -87,7 +87,7 @@ h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500}
 .lb-x{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:1px solid var(--line);border-radius:22px;padding:8px 14px}
 .lb-img{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;touch-action:pan-y pinch-zoom}
 .lb-img img{max-width:100%;max-height:100%;object-fit:contain;transition:opacity .2s}
-.nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;background:rgba(74,21,18,.65);display:grid;place-items:center;z-index:2}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;background:rgba(38,61,29,.65);display:grid;place-items:center;z-index:2}
 #lbTruoc{left:8px}#lbSau{right:8px}
 .lb-bot{padding:12px 14px calc(16px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;width:100%}
 .sel{width:100%;min-height:56px;padding:10px 0 8px;border-radius:30px;font-weight:700;font-size:17px;border:1px solid rgba(255,255,255,.6);display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -116,7 +116,7 @@ h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500}
 .mb{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
 .lk{color:var(--md);min-height:44px;padding:8px 6px;display:inline-flex;align-items:center}
 .go{background:var(--gold);color:var(--ink);font-weight:600;min-height:48px;padding:10px 22px;border-radius:24px}
-#camOn,#hetHan{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 0,#7A2A23,#4A1512 70%);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+#camOn,#hetHan{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 0,#708437,#263D1D 70%);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
 #camOn h2,#hetHan h2{font:italic 500 46px/1.15 'Cormorant Garamond',serif;margin:14px 0}
 #camOn p:not(.wa),#hetHan p:not(.wa){color:var(--md);line-height:1.6;max-width:400px;margin:0 auto 24px}
 #camOn .bo{max-width:300px}
@@ -207,7 +207,7 @@ h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500}
 .it .hhs{position:absolute;left:6px;top:32px;display:flex;flex-direction:column;gap:4px;z-index:1}
 .it.hai{box-shadow:inset 0 0 0 4px #E2C68A}
 .it .ch.toi{background:var(--ok);border-color:var(--ok);color:var(--wine)}
-.it.sel .ch:not(.toi){background:rgba(74,21,18,.78);border-color:rgba(255,255,255,.55);color:var(--paper)} /* người kia đã chọn, mình chưa — đè quy tắc .it.sel .ch (chữ màu rượu vang) */
+.it.sel .ch:not(.toi){background:rgba(38,61,29,.78);border-color:rgba(255,255,255,.55);color:var(--paper)} /* người kia đã chọn, mình chưa — đè quy tắc .it.sel .ch (chữ màu rượu vang) */
 .nguoi-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px;font-size:13px;color:var(--md)}
 .nguoi-bar span{display:inline-flex;align-items:center;gap:6px}
 .toi-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border-radius:18px;border:1px solid var(--line);font-size:13px}
@@ -239,3 +239,11 @@ h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;white-space:nowrap}
 @media (min-width:768px){.tabs{width:auto}}
+:root .luu-y{margin:24px 0;padding:20px 24px;border:1px solid #D6DCA7;border-left:4px solid #526B25;border-radius:14px;background:#FBF8DF;color:#304723;line-height:1.8;overflow-wrap:anywhere}
+:root .luu-y h2{margin:0 0 8px;font-size:20px;color:#526B25}
+:root .luu-y p{margin:8px 0;font-size:14px}
+@media(max-width:600px){:root .luu-y{padding:16px;margin:16px 0}}
+/* Điểm nhấn vàng ấm trên nền xanh lá */
+.hero-fr{border-color:rgba(240,215,110,.45)}
+.hero-c .wa{color:#F0D76E}
+.luu-y{box-shadow:0 4px 18px rgba(38,61,29,.08)}

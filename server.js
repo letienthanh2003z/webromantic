@@ -6,6 +6,8 @@ const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const store = require('./lib/album-store');
+const { ghiLuotXem } = require('./lib/luot-xem');
+const dangXem = require('./lib/dang-xem');
 const { layFolderId, docAnhTrongThuMuc } = require('./lib/drive-folder-reader');
 const { layAnh } = require('./lib/drive-image-cache');
 const { ganXacThuc, canDangNhap } = require('./lib/xac-thuc-studio');
@@ -16,6 +18,15 @@ const PORT = process.env.PORT || 5193;
 // HOST=0.0.0.0 để mở cho máy khác trong wifi studio; mặc định chỉ trong máy (tunnel đi vào qua 127.0.0.1)
 const HOST = process.env.HOST || '127.0.0.1';
 const app = express();
+// Express 4 must forward rejected async handlers to error middleware.
+for (const method of ['get', 'post', 'put', 'patch', 'delete']) {
+  const original = app[method].bind(app);
+  app[method] = (route, ...handlers) => {
+    if (!handlers.length) return original(route);
+    return original(route, ...handlers.map(fn => typeof fn === 'function' && fn.constructor.name === 'AsyncFunction'
+      ? (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next) : fn));
+  };
+}
 app.disable('x-powered-by');
 // Tunnel kết nối từ chính máy này và gửi kèm địa chỉ thật của khách trong X-Forwarded-For
 app.set('trust proxy', 'loopback');
@@ -45,8 +56,10 @@ function guiTrang(tenFile) {
 }
 
 ganXacThuc(app, guiTrang('dang-nhap.html'));
+require('./lib/invitation-routes')(app, {store, canDangNhap, guiTrang});
 // Trang studio chỉ mở qua "/" (có kiểm đăng nhập), không cho mở thẳng file html
-app.get(['/studio.html', '/dang-nhap.html', '/khach.html'], (req, res) => res.redirect('/'));
+app.get('/invite-admin.html', (req,res)=>res.redirect('/thiep-cuoi'));
+app.get(['/studio.html', '/dang-nhap.html', '/khach.html'], async (req, res) => res.redirect('/'));
 app.use(express.static(PUBLIC, {
   index: false,
   // Link có ?v= (do guiTrang gắn) thì nội dung không bao giờ đổi → cho đệm lâu
@@ -79,18 +92,24 @@ async function docAnhTuLink(link) {
 
 function tomTat(a) {
   return {
+    ngayNhanFileSua: a.ngayNhanFileSua || '', ngayTraFileSua: a.ngayTraFileSua || '', ngayNhanAnh: a.ngayNhanAnh || '',
+    dangXem: dangXem.count(a.token),
+    luotXem: a.thongKeXem?.luot || 0, nguoiXem: Object.keys(a.thongKeXem?.nguoi || {}).length,
+    xemLanCuoi: a.thongKeXem?.lanCuoi || null,
     id: a.id, token: a.token, coDauChuRe: a.coDauChuRe, ngayCuoi: a.ngayCuoi, loiNhan: a.loiNhan, linkDrive: a.linkDrive,
-    sdtZalo: a.sdtZalo || '', ngayHenTra: a.ngayHenTra || '', hanLuu: a.hanLuu || '', hetHan: hetHan(a), nhacNen: a.nhacNen || '',
-    trangThai: a.trangThai, soAnh: a.anh.length, soChon: Object.keys(a.chon).length, anhBia: a.anh[0]?.id || null,
+    sdtZaloCoDau: a.sdtZaloCoDau ?? a.sdtZalo ?? '', sdtZaloChuRe: a.sdtZaloChuRe || '', ngayHenTra: a.ngayHenTra || '', hanLuu: a.hanLuu || '', hetHan: hetHan(a), nhacNen: a.nhacNen || '',
+    trangThai: a.trangThai, soAnh: a.anh.length, soChon: Object.keys(a.chon).length, anhBia: a.anh.some(f => f.id === a.anhBia) ? a.anhBia : a.anh[0]?.id || null,
     hanMuc: a.hanMuc, demKho: store.demTheoKho(a), createdAt: a.createdAt, capNhatLuc: a.capNhatLuc || a.createdAt,
     soGopY: (a.gopY || []).filter(g => !g.parentId).length, gopYChuaXuLy: demChuaXuLy(a),
     linkDriveDaChinh: a.linkDriveDaChinh || '', soAnhDaChinh: (a.anhDaChinh || []).length,
+    daGuiAnhChinhLuc: a.daGuiAnhChinhLuc || null,
+    chonXongLuc: a.chonXongLuc || null,
   };
 }
 
 // ---------- Studio ----------
-app.get('/api/admin/albums', (req, res) => res.json({
-  albums: store.danhSach().map(tomTat), trangThai: store.TRANG_THAI, khoIn: store.KHO_IN,
+app.get('/api/admin/albums', async (req, res) => res.json({
+  albums: (await store.danhSach()).map(tomTat), trangThai: store.TRANG_THAI, khoIn: store.KHO_IN,
 }));
 
 app.post('/api/admin/albums', boc(async (req, res) => {
@@ -98,10 +117,11 @@ app.post('/api/admin/albums', boc(async (req, res) => {
   if (!chu(b.coDauChuRe, 120)) throw new Error('Nhập tên cô dâu & chú rể');
   const { folderId, anh } = await docAnhTuLink(b.linkDrive);
   const daChinh = chu(b.linkDriveDaChinh, 400) ? await docAnhTuLink(b.linkDriveDaChinh) : null;
-  const album = store.taoAlbum({
+  const album = await store.taoAlbum({
+    ngayNhanFileSua: ngay(b.ngayNhanFileSua), ngayTraFileSua: ngay(b.ngayTraFileSua), ngayNhanAnh: ngay(b.ngayNhanAnh),
     linkDriveDaChinh: daChinh ? chu(b.linkDriveDaChinh, 400) : '', folderDaChinh: daChinh?.folderId || null, anhDaChinh: daChinh?.anh || [],
     coDauChuRe: chu(b.coDauChuRe, 120), ngayCuoi: ngay(b.ngayCuoi), loiNhan: chu(b.loiNhan, 600),
-    sdtZalo: sdt(b.sdtZalo), ngayHenTra: ngay(b.ngayHenTra), hanLuu: ngay(b.hanLuu), nhacNen: linkNhac(b.nhacNen),
+    sdtZaloCoDau: sdt(b.sdtZaloCoDau), sdtZaloChuRe: sdt(b.sdtZaloChuRe), ngayHenTra: ngay(b.ngayHenTra), hanLuu: ngay(b.hanLuu), nhacNen: linkNhac(b.nhacNen),
     linkDrive: chu(b.linkDrive, 400), folderId, anh, hanMuc: docHanMuc(b.hanMuc),
   });
   res.json(tomTat(album));
@@ -110,7 +130,7 @@ app.post('/api/admin/albums', boc(async (req, res) => {
 // Sửa thông tin hoặc đổi trạng thái. Đổi link Drive thì đọc lại ảnh, giữ lựa chọn của khách.
 app.patch('/api/admin/albums/:id', boc(async (req, res) => {
   const id = +req.params.id, b = req.body || {};
-  const cu = store.timAlbum(x => x.id === id);
+  const cu = await store.timAlbum(x => x.id === id);
   if (!cu) throw new Error('Không có album này');
   let docLai = null;
   if (b.linkDrive !== undefined && chu(b.linkDrive, 400) !== cu.linkDrive) docLai = await docAnhTuLink(b.linkDrive);
@@ -120,17 +140,35 @@ app.patch('/api/admin/albums/:id', boc(async (req, res) => {
     daChinh = chu(b.linkDriveDaChinh, 400) ? await docAnhTuLink(b.linkDriveDaChinh) : { folderId: null, anh: [] };
   }
   if (b.trangThai !== undefined && !store.TRANG_THAI.some(t => t.ma === b.trangThai)) throw new Error('Trạng thái không hợp lệ');
-  const sau = store.suaAlbum(id, a => {
+  const sau = await store.suaAlbum(id, a => {
+    for (const key of ['ngayNhanFileSua', 'ngayTraFileSua', 'ngayNhanAnh']) {
+      if (b[key] !== undefined) a[key] = ngay(b[key]);
+    }
+    if (b.anhBia !== undefined) {
+      if (!a.anh.some(f => f.id === b.anhBia)) throw new Error('Ảnh bìa phải nằm trong album này');
+      a.anhBia = b.anhBia;
+    }
     if (b.coDauChuRe !== undefined && chu(b.coDauChuRe, 120)) a.coDauChuRe = chu(b.coDauChuRe, 120);
     if (b.ngayCuoi !== undefined) a.ngayCuoi = ngay(b.ngayCuoi);
     if (b.loiNhan !== undefined) a.loiNhan = chu(b.loiNhan, 600);
-    if (b.sdtZalo !== undefined) a.sdtZalo = sdt(b.sdtZalo);
+    if (b.sdtZaloCoDau !== undefined) a.sdtZaloCoDau = sdt(b.sdtZaloCoDau);
+    if (b.sdtZaloChuRe !== undefined) a.sdtZaloChuRe = sdt(b.sdtZaloChuRe);
     if (b.ngayHenTra !== undefined) a.ngayHenTra = ngay(b.ngayHenTra);
     if (b.hanLuu !== undefined) a.hanLuu = ngay(b.hanLuu);
     if (b.nhacNen !== undefined) a.nhacNen = linkNhac(b.nhacNen);
     if (b.hanMuc !== undefined) a.hanMuc = docHanMuc(b.hanMuc);
     if (docLai) { a.linkDrive = chu(b.linkDrive, 400); a.folderId = docLai.folderId; a.anh = docLai.anh; }
-    if (daChinh) { a.linkDriveDaChinh = chu(b.linkDriveDaChinh, 400); a.folderDaChinh = daChinh.folderId; a.anhDaChinh = daChinh.anh; }
+    if (daChinh) { a.linkDriveDaChinh = chu(b.linkDriveDaChinh, 400); a.folderDaChinh = daChinh.folderId; a.anhDaChinh = daChinh.anh; a.daGuiAnhChinhLuc = null; }
+    if (b.daGuiAnhChinh !== undefined) {
+      if (b.daGuiAnhChinh && !a.anhDaChinh?.length) throw new Error('Cần thêm ảnh đã chỉnh trước khi đánh dấu đã gửi');
+      a.daGuiAnhChinhLuc = b.daGuiAnhChinh ? new Date().toISOString() : null;
+      // Sending the review link advances early stages; copying again must not
+      // roll back a customer's approval or an order already being printed.
+      if (b.daGuiAnhChinh && ['cho-chon', 'da-chon-xong', 'dang-chinh'].includes(a.trangThai)) {
+        a.trangThai = 'cho-duyet';
+        if (!a.hanLuu) a.hanLuu = homNayCong(30);
+      }
+    }
     if (b.trangThai !== undefined) {
       a.trangThai = b.trangThai;
       if (b.trangThai === 'cho-duyet' && !a.hanLuu) a.hanLuu = homNayCong(30); // gửi khách duyệt → hạn lưu 30 ngày
@@ -140,13 +178,13 @@ app.patch('/api/admin/albums/:id', boc(async (req, res) => {
   res.json(tomTat(sau));
 }));
 
-app.delete('/api/admin/albums/:id', (req, res) => {
-  if (!store.xoaAlbum(+req.params.id)) return res.status(404).json({ loi: 'Không có album này' });
+app.delete('/api/admin/albums/:id', async (req, res) => {
+  if (!(await store.xoaAlbum(+req.params.id))) return res.status(404).json({ loi: 'Không có album này' });
   res.json({ ok: true });
 });
 
-app.get('/api/admin/albums/:id', (req, res) => {
-  const a = store.timAlbum(x => x.id === +req.params.id);
+app.get('/api/admin/albums/:id', async (req, res) => {
+  const a = await store.timAlbum(x => x.id === +req.params.id);
   if (!a) return res.status(404).json({ loi: 'Không có album này' });
   const tenTheoMa = Object.fromEntries(a.anh.map(f => [f.id, f.group ? `${f.group}/${f.name}` : f.name]));
   const theoKho = Object.fromEntries(store.KHO_IN.map(k => [k, []]));
@@ -162,41 +200,72 @@ app.get('/api/admin/albums/:id', (req, res) => {
 
 // Quét lại Drive khi studio bỏ thêm ảnh vào thư mục — giữ nguyên lựa chọn của khách
 app.post('/api/admin/albums/:id/quet-lai', boc(async (req, res) => {
-  const a = store.timAlbum(x => x.id === +req.params.id);
+  const a = await store.timAlbum(x => x.id === +req.params.id);
   if (!a) throw new Error('Không có album này');
   const anh = await docAnhTrongThuMuc(a.folderId);
   const anhDaChinh = a.folderDaChinh ? await docAnhTrongThuMuc(a.folderDaChinh) : null;
-  res.json(tomTat(store.suaAlbum(a.id, x => { x.anh = anh; if (anhDaChinh) x.anhDaChinh = anhDaChinh; x.capNhatLuc = new Date().toISOString(); })));
+  res.json(tomTat(await store.suaAlbum(a.id, x => { x.anh = anh; if (anhDaChinh) x.anhDaChinh = anhDaChinh; x.capNhatLuc = new Date().toISOString(); })));
 }));
 
 // ---------- Khách (vào bằng token, không cần đăng nhập) ----------
-const albumKhach = token => store.timAlbum(x => x.token === token);
+app.get('/api/admin/albums/:id/anh-bia', async (req, res) => {
+  const a = await store.timAlbum(x => x.id === +req.params.id);
+  if (!a) return res.status(404).json({ loi: 'Không có album' });
+  res.json({ anh: a.anh, anhBia: tomTat(a).anhBia });
+});
+const albumKhach = async token => await store.timAlbum(x => x.token === token);
+app.post('/api/a/:token/dang-xem', async (req, res) => {
+  const visitor = req.body?.visitor;
+  if (typeof visitor !== 'string' || !/^[a-zA-Z0-9-]{16,80}$/.test(visitor)) return res.status(400).end();
+  const a = await albumKhach(req.params.token);
+  if (!a || hetHan(a)) return res.status(404).end();
+  dangXem.heartbeat(a.token, visitor);
+  res.json({ ok: true });
+});
+app.get('/api/admin/dang-xem', async (req, res) => {
+  const albums = await store.danhSach();
+  res.set('Cache-Control', 'no-store').json({ albums: albums.map(a => ({ id: a.id, dangXem: dangXem.count(a.token) })) });
+});
+app.post('/api/a/:token/luot-xem', async (req, res) => {
+  const visitor = req.body?.visitor;
+  if (typeof visitor !== 'string' || !/^[a-zA-Z0-9-]{16,80}$/.test(visitor)) return res.status(400).json({ loi: 'Mã người xem không hợp lệ' });
+  const a = await albumKhach(req.params.token);
+  if (!a || hetHan(a)) return res.status(404).json({ loi: 'Album không còn khả dụng' });
+  await store.suaAlbum(a.id, album => ghiLuotXem(album, visitor));
+  res.json({ ok: true });
+});
 const duocChon = a => store.trangThai(a.trangThai).buoc === 1 && !hetHan(a);
 ganGopY(app, { albumKhach, hetHan });
 
-app.get('/api/a/:token', (req, res) => {
-  const a = albumKhach(req.params.token);
+app.get('/api/a/:token', async (req, res) => {
+  const a = await albumKhach(req.params.token);
   if (!a) return res.status(404).json({ loi: 'Link không đúng hoặc album đã bị gỡ' });
   const tt = store.trangThai(a.trangThai);
   res.json({
-    coDauChuRe: a.coDauChuRe, ngayCuoi: a.ngayCuoi, loiNhan: a.loiNhan, anh: a.anh, hanMuc: a.hanMuc, chon: a.chon,
+    coDauChuRe: a.coDauChuRe, ngayCuoi: a.ngayCuoi, loiNhan: a.loiNhan, anh: a.anh, anhBia: tomTat(a).anhBia, hanMuc: a.hanMuc, chon: a.chon,
     trangThai: tt.ma, tenTrangThai: tt.ten, buoc: tt.buoc, duocChon: duocChon(a), hetHan: hetHan(a), hanLuu: a.hanLuu || '',
     nhacNen: a.nhacNen || '/nhac/nhac-cuoi-mac-dinh.mp3', gopY: a.gopY || [], chonBoi: a.chonBoi || {},
     anhDaChinh: ghepTruocSau(a.anh, a.anhDaChinh || []), duocDuyet: a.trangThai === 'cho-duyet' && !hetHan(a),
-    khoIn: store.KHO_IN,
+    khoIn: store.KHO_IN.filter(k => Number(a.hanMuc?.[k]) > 0),
   });
 });
 
 // Khách chọn / bỏ chọn một ảnh và gắn các khổ in. Vượt hạn mức vẫn cho lưu — giao diện báo đỏ.
-app.put('/api/a/:token/chon', (req, res) => {
-  const a = albumKhach(req.params.token);
+app.put('/api/a/:token/chon', async (req, res) => {
+  const a = await albumKhach(req.params.token);
   if (!a) return res.status(404).json({ loi: 'Không có album' });
   if (!duocChon(a)) return res.status(403).json({ loi: 'Studio đã bắt đầu xử lý ảnh, lựa chọn đã được khoá' });
   const { maAnh, chon, kho, nguoi } = req.body || {};
   if (!a.anh.some(f => f.id === maAnh)) return res.status(400).json({ loi: 'Ảnh không thuộc album này' });
   if (nguoi !== undefined && !NGUOI_CHON.includes(nguoi)) return res.status(400).json({ loi: 'Chỉ cô dâu hoặc chú rể chọn ảnh' });
-  const khoHopLe = [...new Set((kho || []).filter(k => store.KHO_IN.includes(k)))];
-  const sau = store.suaAlbum(a.id, x => {
+  const khoDuocChon = store.KHO_IN.filter(k => Number(a.hanMuc?.[k]) > 0);
+  const khoCu = a.chon[maAnh] || [];
+  if (!Array.isArray(kho)) return res.status(400).json({ loi: 'Danh sách khổ ảnh không hợp lệ' });
+  if (kho.some(k => !khoDuocChon.includes(k) && !khoCu.includes(k))) {
+    return res.status(400).json({ loi: 'Mục này không nằm trong gói. Vui lòng tải lại trang để cập nhật gói ảnh.' });
+  }
+  const khoHopLe = [...new Set(kho.filter(k => store.KHO_IN.includes(k)))];
+  const sau = await store.suaAlbum(a.id, x => {
     capNhatChon(x, maAnh, !!chon, khoHopLe, nguoi);
     if (x.trangThai === 'da-chon-xong') x.trangThai = 'cho-chon'; // khách đổi ý thì studio thấy lại "đang chọn"
     x.capNhatLuc = new Date().toISOString();
@@ -205,33 +274,93 @@ app.put('/api/a/:token/chon', (req, res) => {
 });
 
 // Khách duyệt ảnh đã chỉnh → studio chuyển sang in
-app.post('/api/a/:token/duyet', (req, res) => {
-  const a = albumKhach(req.params.token);
+app.post('/api/a/:token/duyet', async (req, res) => {
+  const a = await albumKhach(req.params.token);
   if (!a) return res.status(404).json({ loi: 'Không có album' });
   if (a.trangThai !== 'cho-duyet' || hetHan(a)) return res.status(403).json({ loi: 'Album không ở bước duyệt ảnh' });
-  store.suaAlbum(a.id, x => { x.trangThai = 'da-duyet'; x.duyetLuc = x.capNhatLuc = new Date().toISOString(); });
+  await store.suaAlbum(a.id, x => { x.trangThai = 'da-duyet'; x.duyetLuc = x.capNhatLuc = new Date().toISOString(); });
   res.json({ ok: true });
 });
 
-app.post('/api/a/:token/chon-xong', (req, res) => {
-  const a = albumKhach(req.params.token);
+app.post('/api/a/:token/chon-xong', async (req, res) => {
+  const a = await albumKhach(req.params.token);
   if (!a) return res.status(404).json({ loi: 'Không có album' });
   if (!duocChon(a)) return res.status(403).json({ loi: 'Album đã qua bước chọn ảnh' });
-  store.suaAlbum(a.id, x => { x.trangThai = 'da-chon-xong'; x.chonXongLuc = x.capNhatLuc = new Date().toISOString(); });
+  await store.suaAlbum(a.id, x => { x.trangThai = 'da-chon-xong'; x.chonXongLuc = x.capNhatLuc = new Date().toISOString(); });
   res.json({ ok: true });
 });
 
 // ---------- Ảnh (máy chủ tải hộ từ Drive + lưu lại) ----------
+let soLuotZip = 0;
+app.get('/api/a/:token/tai-nhieu', async (req, res) => {
+  const a = await albumKhach(req.params.token);
+  if (!a) return res.status(404).json({ loi: 'Không có album' });
+  if (hetHan(a)) return res.status(403).json({ loi: 'Album đã hết hạn lưu' });
+  const ids = [...new Set(String(req.query.ids || '').split(',').filter(Boolean))];
+  const photos = new Map([...a.anh, ...(a.anhDaChinh || [])].map(f => [f.id, f]));
+  if (!ids.length || ids.length > 20 || ids.some(id => !photos.has(id))) return res.status(400).json({ loi: 'Chọn từ 1 đến 20 ảnh thuộc album.' });
+  if (soLuotZip >= 2) return res.status(429).json({ loi: 'Có khách đang tải ảnh. Vui lòng thử lại sau ít phút.' });
+  const { ZipArchive } = await import('archiver');
+  const zip = new ZipArchive({ store: true });
+  const controller = new AbortController();
+  soLuotZip++;
+  res.on('close', () => { controller.abort(); zip.abort(); });
+  zip.on('error', () => res.destroy());
+  res.attachment('ROMANTIC-STUDIO.zip').set('Cache-Control', 'private, no-store');
+  zip.pipe(res);
+  const errors = [];
+  try {
+    for (const [i, id] of ids.entries()) {
+      if (controller.signal.aborted) break;
+      const photo = photos.get(id);
+      try {
+        const upstream = await fetch(`https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download&confirm=t`, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(90000)]) });
+        if (!upstream.ok || !/^image\//i.test(upstream.headers.get('content-type') || '')) { await upstream.body?.cancel(); throw new Error('Google Drive chưa cho phép tải file gốc'); }
+        const parts = []; let size = 0;
+        for await (const chunk of upstream.body) {
+          size += chunk.length;
+          if (size > 40 * 1024 * 1024) throw new Error('File lớn hơn 40 MB, vui lòng tải riêng');
+          parts.push(chunk);
+        }
+        const name = String(photo.name || `${id}.jpg`).replace(/[\\/\x00-\x1f:*?"<>|]/g, '_');
+        await new Promise((resolve, reject) => {
+          const clean = () => { zip.off('error', fail); zip.off('entry', done); controller.signal.removeEventListener('abort', cancel); };
+          const done = () => { clean(); resolve(); };
+          const fail = e => { clean(); reject(e); };
+          const cancel = () => fail(new Error('Đã dừng tải'));
+          zip.once('entry', done); zip.once('error', fail);
+          controller.signal.addEventListener('abort', cancel, { once: true });
+          if (controller.signal.aborted) return cancel();
+          zip.append(Buffer.concat(parts), { name: `${String(i + 1).padStart(2, '0')}-${name}` });
+        });
+      } catch (e) { errors.push(`${photo.name || id}: ${e.message}`); }
+    }
+    if (errors.length) zip.append('Các ảnh chưa tải được:\r\n' + errors.join('\r\n') + '\r\nVui lòng mở từng ảnh và bấm Tải file gốc.', { name: 'ANH-CHUA-TAI-DUOC.txt' });
+    if (!controller.signal.aborted) await zip.finalize();
+  } finally { soLuotZip--; }
+});
+app.get('/api/a/:token/tai/:id', async (req, res) => {
+  const a = await albumKhach(req.params.token);
+  if (!a) return res.status(404).json({ loi: 'Không có album' });
+  if (hetHan(a)) return res.status(403).json({ loi: 'Album đã hết hạn lưu' });
+  const photo = [...a.anh, ...(a.anhDaChinh || [])].find(f => f.id === req.params.id);
+  if (!photo) return res.status(404).json({ loi: 'Ảnh không thuộc album' });
+  // Google serves the original file; never substitute the resized preview.
+  // Large files may show Google's confirmation page before downloading.
+  res.set('Cache-Control', 'private, no-store').redirect(302,
+    `https://drive.google.com/uc?export=download&id=${encodeURIComponent(photo.id)}`);
+});
+
 // Chỉ phục vụ ảnh thuộc một album trong app, để route này không thành cửa tải hộ file Drive bất kỳ.
 let maAnhHopLe = new Set(), maAnhLuc = '';
-function anhThuocApp(id) {
-  const ds = store.danhSach();
+async function anhThuocApp(id) {
+  const ds = await store.danhSach();
   const dau = ds.map(a => `${a.id}:${a.anh.length}:${(a.anhDaChinh || []).length}:${a.capNhatLuc || a.createdAt}`).join('|');
   if (dau !== maAnhLuc) { maAnhHopLe = new Set(ds.flatMap(a => [...a.anh, ...(a.anhDaChinh || [])].map(f => f.id))); maAnhLuc = dau; }
   return maAnhHopLe.has(id);
 }
 app.get('/anh/:co(nho|lon)/:id', async (req, res) => {
-  if (!anhThuocApp(req.params.id)) return res.status(404).end();
+  if (!(await anhThuocApp(req.params.id))) return res.status(404).end();
   try {
     const file = await layAnh(req.params.id, req.params.co);
     res.set('Cache-Control', 'public, max-age=31536000, immutable').type('jpg').sendFile(file);
@@ -242,4 +371,10 @@ app.get('/anh/:co(nho|lon)/:id', async (req, res) => {
 app.get('/', canDangNhap, guiTrang('studio.html'));
 app.get('/a/:token', guiTrang('khach.html'));
 
-app.listen(PORT, HOST, () => console.log(`Demo chọn ảnh cưới: http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`));
+app.use((err, req, res, next) => {
+  console.error(err.message);
+  if (res.headersSent) return next(err);
+  res.status(503).json({ loi: 'Dịch vụ tạm thời chưa kết nối được dữ liệu. Vui lòng thử lại sau.' });
+});
+if (require.main === module) app.listen(PORT, HOST, () => console.log(`Demo chọn ảnh cưới: http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`));
+module.exports = app;

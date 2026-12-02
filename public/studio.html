@@ -3,27 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dự án · Chọn ảnh cưới</title>
+<title>Dự án · ROMANTIC STUDIO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/studio.css">
+<link rel="stylesheet" href="/studio-refresh.css">
+<link rel="stylesheet" href="/studio-brand.css?v=3">
 </head>
 <body>
 <div class="app">
   <aside class="side" aria-label="Điều hướng">
-    <div class="brand"><span class="logo">S</span><div><b>Chọn ảnh</b><small>Studio cưới · bản demo</small></div></div>
-    <nav class="nav"><a href="/" class="on" aria-current="page" id="navDuAn"></a></nav>
+    <div class="brand"><span class="logo"><img src="/brand/romantic-logo-original.png?v=3" alt="Logo Romantic Wedding Studio"></span><div><b>ROMANTIC STUDIO</b><small>Quản lý album ảnh cưới</small></div></div>
+    <nav class="nav"><a href="/" class="on" aria-current="page" id="navDuAn"></a><a href="/thiep-cuoi">✉ Thiệp cưới online</a></nav>
+    <nav id="navTienDo" class="nav-tien-do" aria-label="Lọc album theo tiến độ"></nav>
     <p class="note">Ảnh nằm trên Google Drive. App chỉ đọc, không sửa hay xoá ảnh.</p>
     <button class="btn ghost thoat" data-dang-xuat>Đăng xuất</button>
   </aside>
 
   <main class="main" id="main">
-    <div class="mbrand"><span class="logo">S</span><b>Chọn ảnh</b><button class="btn ghost" data-dang-xuat style="margin-left:auto">Đăng xuất</button></div>
+    <div class="mbrand"><span class="logo"><img src="/brand/romantic-logo-original.png?v=3" alt="Logo Romantic Wedding Studio"></span><b>ROMANTIC STUDIO</b><button class="btn ghost" data-dang-xuat style="margin-left:auto">Đăng xuất</button></div>
     <header class="top">
-      <div><h1>Dự án</h1><p>Theo dõi từng album từ lúc gửi khách tới lúc giao ảnh.</p></div>
-      <button class="btn pri" data-mo="tao" id="btnTao"></button>
+      <div><span class="eyebrow">Không gian quản lý · ROMANTIC STUDIO</span><h1>Album của studio</h1><p>Theo dõi từng album từ lúc gửi khách tới lúc giao ảnh.</p></div>
+      <div class="top-actions"><button class="btn sec" id="btnThongBao" type="button">Bật thông báo</button><button class="btn pri" data-mo="tao" id="btnTao"></button></div>
     </header>
+    <a class="btn sec invitation-shortcut" href="/thiep-cuoi">✉ Thiệp cưới online</a>
+
+    <nav id="navTienDoMobile" class="nav-tien-do-mobile" aria-label="Lọc tiến độ trên điện thoại"></nav>
 
     <section class="stats" id="stats" aria-label="Tổng quan"></section>
 
@@ -50,17 +56,25 @@
       <div><label for="fCuoi">Ngày cưới</label><input id="fCuoi" name="ngayCuoi" type="date"></div>
     </div>
     <fieldset class="fs"><legend>Liên hệ và hẹn trả</legend>
-      <div class="g3">
-        <div><label for="fZalo">SĐT Zalo khách</label><input id="fZalo" name="sdtZalo" type="tel" inputmode="tel" autocomplete="tel" placeholder="0901 234 567"></div>
+      <div class="g2">
+        <div><label for="fZaloCoDau">SĐT Zalo cô dâu</label><input id="fZaloCoDau" name="sdtZaloCoDau" type="tel" inputmode="tel" autocomplete="tel" placeholder="0901 234 567"></div>
+        <div><label for="fZaloChuRe">SĐT Zalo chú rể</label><input id="fZaloChuRe" name="sdtZaloChuRe" type="tel" inputmode="tel" autocomplete="tel" placeholder="0901 234 567"></div>
         <div><label for="fHen">Ngày hẹn trả ảnh</label><input id="fHen" name="ngayHenTra" type="date"></div>
         <div><label for="fLuu">Lưu ảnh đến ngày <small>— trống = không hạn</small></label><input id="fLuu" name="hanLuu" type="date"></div>
+      </div>
+    </fieldset>
+    <fieldset class="fs"><legend>Lịch nhận và trả file</legend>
+      <div class="g3">
+        <div><label for="fNhanFileSua">Ngày nhận file sửa</label><input id="fNhanFileSua" name="ngayNhanFileSua" type="date"></div>
+        <div><label for="fTraFileSua">Ngày trả file sửa</label><input id="fTraFileSua" name="ngayTraFileSua" type="date"></div>
+        <div><label for="fNhanAnh">Ngày nhận ảnh</label><input id="fNhanAnh" name="ngayNhanAnh" type="date"></div>
       </div>
     </fieldset>
     <label for="fNhan">Lời nhắn cho khách <small>— để trống dùng lời chào có sẵn</small></label>
     <textarea id="fNhan" name="loiNhan" rows="2" placeholder="Chúc hai bạn trăm năm hạnh phúc! Mời hai bạn chọn những khoảnh khắc mình yêu nhất."></textarea>
     <label for="fNhac">Nhạc nền <small>— link file mp3, để trống dùng nhạc cưới mặc định</small></label>
     <input id="fNhac" name="nhacNen" type="url" inputmode="url" placeholder="https://…/bai-hat.mp3">
-    <fieldset class="fs"><legend>Hạn mức theo gói <small style="text-transform:none;letter-spacing:0;font-weight:400">— để trống là không giới hạn</small></legend>
+    <fieldset class="fs"><legend>Hạn mức theo gói <small style="text-transform:none;letter-spacing:0;font-weight:400">— nhập số lượng để khách thấy mục này; để trống hoặc 0 để ẩn</small></legend>
       <div class="quota" id="quota"></div>
     </fieldset>
     <p class="ferr" id="ferr" role="alert" hidden></p>
@@ -79,6 +93,18 @@
 </dialog>
 
 <div id="toast" role="status" aria-live="polite"></div>
+<aside id="thongBaoChon" hidden aria-live="polite" style="position:fixed;right:16px;bottom:20px;z-index:90;width:min(380px,calc(100vw - 32px));max-height:50vh;overflow:auto;background:#fff8e5;border:2px solid #c98621;border-radius:14px;padding:16px;box-shadow:0 8px 30px #0002">
+  <strong>🔔 Khách đã chọn ảnh xong</strong><div id="thongBaoList"></div>
+</aside>
+<dialog class="drawer" id="dlgBia" aria-labelledby="biaTitle">
+  <div class="dh"><h2 id="biaTitle">Đổi ảnh bìa</h2><button class="icon-btn" data-dong aria-label="Đóng"></button></div>
+  <div class="res"><p>Chọn ảnh làm bìa album và ảnh chào trên trang khách.</p>
+    <input id="biaTim" type="search" placeholder="Tìm tên file ảnh…" aria-label="Tìm ảnh bìa">
+    <p id="biaBao" role="status"></p>
+    <div id="biaLuoi" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"></div>
+    <button id="biaThem" class="btn sec" type="button" hidden>Xem thêm ảnh</button>
+  </div>
+</dialog>
 <script src="/icons.js"></script>
 <script src="/studio-form.js"></script>
 <script src="/studio.js"></script>

@@ -1,8 +1,8 @@
 /* Trang chủ quản lý dự án của studio — tông đỏ rượu vang, kem; Cormorant Garamond + Be Vietnam Pro */
 :root{
-  --wine:#6B231E;--wine-d:#4A1512;--cream:#FBF8EF;--stone:#F1ECE4;--surface:#FFFFFF;--beige:#FCF0E0;
-  --text:#2A1A15;--muted:#7C5B52;--line:#E9DDD5;--scarlet:#992D25;--ok:#3F7A4A;--warn:#9A6212;--danger:#B3261E;
-  --r:16px;--shadow:0 1px 2px rgba(74,21,18,.06),0 8px 24px rgba(74,21,18,.06);--ease:cubic-bezier(.2,.7,.2,1);
+  --wine:#526B25;--wine-d:#263D1D;--cream:#FCFBEF;--stone:#F0F2DE;--surface:#FFFFFF;--beige:#F4E5A5;
+  --text:#25351E;--muted:#687454;--line:#DCE2BF;--scarlet:#718A2F;--ok:#3F7A4A;--warn:#9A6212;--danger:#B3261E;
+  --r:16px;--shadow:0 1px 2px rgba(38,61,29,.06),0 8px 24px rgba(38,61,29,.06);--ease:cubic-bezier(.2,.7,.2,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
@@ -10,7 +10,7 @@ body{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:var(--cream);c
 h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:1.15}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid rgba(153,45,37,.45);outline-offset:2px;border-radius:8px}
+:focus-visible{outline:3px solid rgba(113,138,47,.45);outline-offset:2px;border-radius:8px}
 .ic{flex:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
@@ -95,7 +95,7 @@ button.stat:hover{border-color:var(--wine);transform:translateY(-2px)}
 .more{position:relative}
 .more summary{list-style:none}
 .more summary::-webkit-details-marker{display:none}
-.menu{position:absolute;right:0;bottom:calc(100% + 6px);z-index:10;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(74,21,18,.16);padding:6px;min-width:200px;display:flex;flex-direction:column}
+.menu{position:absolute;right:0;bottom:calc(100% + 6px);z-index:10;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(38,61,29,.16);padding:6px;min-width:200px;display:flex;flex-direction:column}
 .menu .btn{justify-content:flex-start;border-radius:10px}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:56px 16px;border:1px dashed var(--line);border-radius:20px}
 .empty h3{font-size:30px;color:var(--text);margin-bottom:8px}
@@ -140,7 +140,7 @@ label small{font-weight:400;color:var(--muted)}
   .side{display:none}
   .stats{grid-template-columns:repeat(2,1fr)}
   .top .btn.pri{display:none}
-  .fab{display:inline-flex;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 10px 30px rgba(74,21,18,.35)}
+  .fab{display:inline-flex;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 10px 30px rgba(38,61,29,.35)}
   .mbrand{display:flex!important}
 }
 @media (max-width:640px){
@@ -183,3 +183,51 @@ label small{font-weight:400;color:var(--muted)}
 @media (max-width:640px){.gya{grid-template-columns:96px 1fr}}
 .res-nhom{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
 .res-nhom .lech{color:var(--scarlet);text-transform:none;letter-spacing:0}
+/* ROMANTIC STUDIO — xanh lá và vàng lúa theo ảnh tham chiếu */
+.side{background:linear-gradient(160deg,#526B25 0%,#263D1D 80%)}
+.side .logo{background:#F0D76E;color:#263D1D;box-shadow:0 0 0 4px rgba(240,215,110,.12)}
+.side .brand b{color:#FFF5C8}
+.chip.on,.chip[aria-selected="true"]{background:#526B25;color:#fff}
+.card{border-color:#DCE2BF}
+.card .cover{background:#E9EDCD}
+.stat{border-top:3px solid #D9BF57}
+body{background:linear-gradient(135deg,#FCFBEF,#F1F4E2)}
+/* Trạng thái gửi ảnh chỉnh: nhãn chữ đi cùng màu để dễ nhận diện */
+.card.cho-gui-anh-chinh{border:2px solid #C8443C;background:#FFF8F6}
+.card.da-gui-anh-chinh{border:2px solid #2581C4;background:#F2F9FF}
+.card .nhan-gui{display:inline-block;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;margin:8px 0}
+.card.cho-gui-anh-chinh .nhan-gui,.card.cho-gui-anh-chinh .badge{background:#B92F2F;color:#fff}
+.card.da-gui-anh-chinh .nhan-gui,.card.da-gui-anh-chinh .badge{background:#126BB0;color:#fff}
+.lich-file{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.7);display:grid;gap:8px}
+.lich-file>div{display:flex;justify-content:space-between;gap:12px;font-size:12px;flex-wrap:wrap}
+.lich-file dt{color:var(--muted)}
+.lich-file dd{font-weight:700;margin:0}
+
+/* Nền vàng theo mẫu khách yêu cầu */
+body{background:linear-gradient(135deg,#FCFBEF,#F1F4E2)}
+
+/* Chữ nhãn chờ chọn và nút sửa theo yêu cầu */
+.card .badge.cho-khach-chon{background:#FFF3F0;color:#B3261E;border:1px solid #E8B0AA}
+.card .cover button[data-act="sua"]{background:#FFF3F0;color:#B3261E;border:1px solid #E8B0AA}
+.card .cover button[data-act="sua"]:hover{background:#FFE1DB;color:#8F1712}
+.card .menu button[data-act="sua"]{color:#B3261E}
+/* Tăng độ nổi bật cho album chưa gửi ảnh chỉnh */
+.card.cho-gui-anh-chinh{border:2px solid #C8443C;background:#FFF8F6;box-shadow:var(--shadow)}
+.card.cho-gui-anh-chinh .body{background:#FFF8F6}
+.card.cho-gui-anh-chinh .nhan-gui{display:block;background:#B92F2F;color:#fff;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;border:0}
+.card.cho-gui-anh-chinh .badge{background:#B92F2F;color:#fff;box-shadow:none}
+.card.cho-gui-anh-chinh h3{color:var(--text)}
+/* Album chưa gửi ảnh chỉnh luôn mang màu đỏ, kể cả đang chờ khách chọn */
+.card.cho-gui-anh-chinh .badge.cho-khach-chon{background:#B92F2F;color:#fff;border:0}
+.nav-tien-do{display:grid;gap:8px;overflow:auto;min-height:0}
+.nav-tieu-de{font-size:11px;letter-spacing:.08em;color:#F4E5A5;margin-bottom:4px}
+.nav-tien-do button,.nav-tien-do-mobile button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 10px;border:1px solid #ffffff24;border-radius:10px;background:#ffffff0a;color:#fff;text-align:left;font-size:13px}
+.nav-tien-do button:hover,.nav-tien-do button.active{background:#ffffff25;border-color:#F0D76E}
+.nav-tien-do b,.nav-tien-do-mobile b{display:grid;place-items:center;min-width:28px;padding:2px 6px;border-radius:8px;background:#F0D76E;color:#263D1D}
+.nav-tien-do-mobile{display:none}
+@media(max-width:900px){.nav-tien-do-mobile{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.nav-tien-do-mobile .nav-tieu-de{width:100%;color:var(--muted)}.nav-tien-do-mobile button{width:auto;background:#fff;color:var(--text);border-color:var(--line)}.nav-tien-do-mobile button.active{border-color:var(--wine);background:var(--beige)}}
+.mo-album-bia{display:block;width:100%;height:100%;cursor:pointer}
+.mo-album-ten{color:inherit;text-decoration:none}
+.mo-album-ten:hover{text-decoration:underline}
+.mo-album-nut{display:flex;justify-content:center;margin:10px 0 14px;text-decoration:none}
+.cover .badge,.cover .han-luu{pointer-events:none}

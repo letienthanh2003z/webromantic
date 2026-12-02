@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: romantic-chon-anh
+    runtime: node
+    plan: free
+    buildCommand: corepack pnpm install --frozen-lockfile
+    startCommand: npm start
+    healthCheckPath: /api/dang-nhap/trang-thai
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: NODE_VERSION
+        value: 22
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: STUDIO_ACCOUNT_JSON
+        sync: false
